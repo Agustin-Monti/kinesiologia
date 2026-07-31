@@ -1,0 +1,16 @@
+.fc { direction: ltr; text-align: left; }
+.fc .fc-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5em; }
+.fc .fc-toolbar-title { font-size: 1.75em; margin: 0; }
+.fc .fc-button { display: inline-block; font-weight: 400; text-align: center; vertical-align: middle; padding: 0.4em 0.65em; font-size: 1em; line-height: 1.5; border-radius: 0.25em; cursor: pointer; }
+.fc .fc-button-primary { background-color: #667eea; border-color: #667eea; color: white; }
+.fc .fc-button-primary:hover { background-color: #5a6fd6; }
+.fc .fc-button-active { background-color: #764ba2 !important; border-color: #764ba2 !important; }
+.fc .fc-col-header-cell { padding: 8px; background-color: #f8f9fa; font-weight: bold; }
+.fc .fc-daygrid-day { min-height: 100px; }
+.fc .fc-daygrid-day-frame { padding: 4px; }
+.fc .fc-daygrid-event { padding: 2px 4px; font-size: 0.85em; border-radius: 3px; margin: 1px 0; cursor: pointer; }
+.fc .fc-day-today { background-color: #fff3cd !important; }
+.fc .fc-timegrid-slot { height: 40px; }
+.fc .fc-timegrid-slot-label { font-size: 0.85em; }
+.fc .fc-scrollgrid { border: 1px solid #dee2e6; }
+.fc .fc-scrollgrid td, .fc .fc-scrollgrid th { border: 1px solid #dee2e6; }
