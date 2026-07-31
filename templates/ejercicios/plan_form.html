@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ titulo }}{% endblock %}
+{% block page_title %}{{ titulo }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-6 mx-auto">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">🏋️ Nuevo Plan de Ejercicios</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3 p-3 bg-light rounded-3">
+                    <strong>Paciente:</strong> {{ paciente.nombre_completo }}<br>
+                    <strong>Diagnóstico:</strong> {{ paciente.diagnostico_medico|truncatewords:10 }}<br>
+                    <strong>Zona:</strong> {{ paciente.zona_afectada }}
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form|crispy }}
+                    <div class="d-flex justify-content-between mt-3">
+                        <a href="{% url 'ejercicios:plan_paciente' paciente.pk %}" class="btn btn-secondary rounded-pill">← Volver</a>
+                        <button type="submit" class="btn btn-success rounded-pill">✅ Crear Plan y Agregar Ejercicios</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

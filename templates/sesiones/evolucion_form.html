@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Evolución - {{ paciente }}{% endblock %}
+{% block page_title %}Registrar Evolución - {{ paciente }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Mediciones</h5>
+                            {{ form.peso|as_crispy_field }}
+                            {{ form.rango_movimiento|as_crispy_field }}
+                            {{ form.fuerza_muscular|as_crispy_field }}
+                            {{ form.dolor_promedio|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Evaluación Funcional</h5>
+                            {{ form.capacidad_funcional|as_crispy_field }}
+                            {{ form.limitaciones|as_crispy_field }}
+                            {{ form.logros|as_crispy_field }}
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <h5>Objetivos</h5>
+                            {{ form.objetivos_corto_plazo|as_crispy_field }}
+                            {{ form.objetivos_largo_plazo|as_crispy_field }}
+                            {{ form.observaciones|as_crispy_field }}
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mt-3">
+                        <a href="{% url 'pacientes:detalle' paciente.pk %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Volver
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg"></i> Guardar Evolución
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

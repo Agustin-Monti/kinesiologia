@@ -1,0 +1,377 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ paciente }} - Kinesiología{% endblock %}
+{% block page_title %}{{ paciente.nombre_completo }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .info-card {
+        border-radius: 15px;
+        overflow: hidden;
+        height: 100%;
+    }
+    .info-card .card-header {
+        font-weight: 600;
+        padding: 10px 15px;
+        font-size: 0.9rem;
+    }
+    .info-card .card-body {
+        padding: 15px;
+    }
+    .session-row {
+        transition: all 0.2s;
+        cursor: pointer;
+    }
+    .session-row:hover {
+        background-color: #f7fafc !important;
+    }
+    .quick-action-btn {
+        border-radius: 10px;
+        padding: 10px 15px;
+        font-weight: 600;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+    .quick-action-btn:hover {
+        transform: translateX(5px);
+    }
+    .avatar-circle {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        font-weight: 700;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    .stat-mini {
+        text-align: center;
+        padding: 8px;
+        border-radius: 10px;
+        background: #f7fafc;
+    }
+    .stat-mini .value {
+        font-size: 1.3rem;
+        font-weight: 700;
+    }
+    .stat-mini .label {
+        font-size: 0.7rem;
+        color: #718096;
+        text-transform: uppercase;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- FILA SUPERIOR: 3 columnas -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card info-card">
+            <div class="card-header bg-primary text-white">
+                <h6 class="mb-0">Datos del Paciente</h6>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-3">
+                    {% if paciente.foto %}
+                        <img src="{{ paciente.foto.url }}" class="avatar-circle" style="object-fit: cover;">
+                    {% else %}
+                        <div class="avatar-circle bg-primary text-white mx-auto">
+                            {{ paciente.nombre|first }}{{ paciente.apellido|first }}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <div class="stat-mini">
+                            <div class="value text-primary">{{ paciente.edad }}</div>
+                            <div class="label">Años</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="stat-mini">
+                            <div class="value text-success">{{ paciente.cantidad_sesiones }}</div>
+                            <div class="label">Sesiones</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <table class="table table-sm table-borderless mb-0">
+                    <tr><td class="text-muted ps-0" style="width: 80px;">DNI:</td><td class="ps-0">{{ paciente.dni }}</td></tr>
+                    <tr><td class="text-muted ps-0">Género:</td><td class="ps-0">{{ paciente.get_genero_display }}</td></tr>
+                    <tr><td class="text-muted ps-0">Teléfono:</td><td class="ps-0">{{ paciente.telefono }}</td></tr>
+                    <tr><td class="text-muted ps-0">Email:</td><td class="ps-0">{{ paciente.email|default:"No registrado" }}</td></tr>
+                    <tr><td class="text-muted ps-0">Obra Social:</td><td class="ps-0"><span class="badge bg-info">{{ paciente.get_obra_social_display }}</span></td></tr>
+                    {% if paciente.numero_afiliado %}
+                    <tr><td class="text-muted ps-0">Afiliado:</td><td class="ps-0">{{ paciente.numero_afiliado }}</td></tr>
+                    {% endif %}
+                    <tr><td class="text-muted ps-0">Ingreso:</td><td class="ps-0">{{ paciente.fecha_ingreso|date:"d/m/Y" }}</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card info-card">
+            <div class="card-header bg-danger text-white">
+                <h6 class="mb-0"><i class="bi bi-clipboard-pulse"></i> Diagnóstico</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <small class="text-muted text-uppercase fw-bold">Zona Afectada</small><br>
+                    <span class="badge bg-danger mt-1">{{ paciente.zona_afectada }}</span>
+                </div>
+                <div class="mb-3">
+                    <small class="text-muted text-uppercase fw-bold">Diagnóstico</small>
+                    <p class="mb-0 mt-1 small">{{ paciente.diagnostico_medico }}</p>
+                </div>
+                <div class="mb-3">
+                    <small class="text-muted text-uppercase fw-bold">Motivo de Consulta</small>
+                    <p class="mb-0 mt-1 small">{{ paciente.motivo_consulta|truncatewords:20 }}</p>
+                </div>
+                {% if paciente.medico_derivante %}
+                    <div class="mb-3"><small class="text-muted text-uppercase fw-bold">Médico Derivante</small><p class="mb-0 mt-1 small">{{ paciente.medico_derivante }}</p></div>
+                {% endif %}
+                {% if paciente.medicacion_actual %}
+                    <div class="mb-3"><small class="text-muted text-uppercase fw-bold">Medicación</small><p class="mb-0 mt-1 small">{{ paciente.medicacion_actual|truncatewords:15 }}</p></div>
+                {% endif %}
+                {% if paciente.antecedentes %}
+                    <div><small class="text-muted text-uppercase fw-bold">Antecedentes</small><p class="mb-0 mt-1 small">{{ paciente.antecedentes|truncatewords:15 }}</p></div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card info-card">
+            <div class="card-header bg-success text-white">
+                <h6 class="mb-0"><i class="bi bi-lightning-charge"></i> Acciones</h6>
+            </div>
+            <div class="card-body d-flex flex-column gap-2">
+                <a href="{% url 'pacientes:editar' paciente.pk %}" class="quick-action-btn" style="background: #fff3cd; color: #856404;">✏️ Editar Paciente</a>
+                <a href="{% url 'sesiones:crear' paciente.pk %}" class="quick-action-btn" style="background: #d4edda; color: #155724;">📋 Nueva Sesión</a>
+                <a href="{% url 'sesiones:evolucion' paciente.pk %}" class="quick-action-btn" style="background: #d1ecf1; color: #0c5460;">📊 Registrar Evolución</a>
+                <a href="{% url 'turnos:crear' %}?paciente={{ paciente.pk }}" class="quick-action-btn" style="background: #e2d9f3; color: #5a3d7a;">📅 Agendar Turno</a>
+                <a href="{% url 'ejercicios:plan_paciente' paciente.pk %}" class="quick-action-btn" style="background: #f0fff4; color: #22543d;">🏋️ Plan de Ejercicios</a>
+                <a href="{% url 'reportes:historia_pdf' paciente.pk %}" class="quick-action-btn" style="background: #fed7d7; color: #9b2c2c;" target="_blank">📄 Historia Clínica PDF</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ÚLTIMAS SESIONES -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-clipboard-pulse text-success"></i> Últimas Sesiones</h5>
+                <a href="{% url 'sesiones:lista' paciente.pk %}" class="btn btn-outline-success btn-sm">Ver todas →</a>
+            </div>
+            <div class="card-body p-0">
+                {% if sesiones %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr><th class="ps-3">Fecha</th><th>Tipo</th><th>Dolor Pre</th><th>Dolor Post</th><th>ROM</th><th>Fuerza</th><th>Mejora</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for sesion in sesiones %}
+                                    <tr class="session-row" data-url="{% url 'sesiones:detalle' sesion.pk %}">
+                                        <td class="ps-3"><strong>{{ sesion.fecha|date:"d/m/Y" }}</strong><br><small class="text-muted">{{ sesion.fecha|time:"H:i" }}</small></td>
+                                        <td><span class="badge bg-primary">{{ sesion.get_tipo_tratamiento_display }}</span></td>
+                                        <td><span class="badge bg-danger">{{ sesion.dolor_pre_sesion }}/10</span></td>
+                                        <td><span class="badge bg-success">{{ sesion.dolor_post_sesion }}/10</span></td>
+                                        <td>{{ sesion.rango_movimiento|default:"-" }}°</td>
+                                        <td>{{ sesion.fuerza_muscular|default:"-" }}/5</td>
+                                        <td>
+                                            {% with mejora=sesion.mejora_dolor %}
+                                                {% if mejora > 0 %}<span class="badge bg-success">↓{{ mejora }}</span>
+                                                {% elif mejora < 0 %}<span class="badge bg-danger">↑{{ mejora }}</span>
+                                                {% else %}<span class="badge bg-secondary">-</span>{% endif %}
+                                            {% endwith %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4"><p class="text-muted">No hay sesiones registradas</p></div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- EVOLUCIÓN -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">📊 Evolución</h5>
+                <a href="{% url 'sesiones:evolucion' paciente.pk %}" class="btn btn-outline-info btn-sm">+ Nueva</a>
+            </div>
+            <div class="card-body p-0">
+                {% if evoluciones %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr><th class="ps-3">Fecha</th><th>ROM</th><th>Fuerza</th><th>Dolor</th><th>Peso</th><th>Logros</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for evolucion in evoluciones %}
+                                    <tr class="session-row" data-url="{% url 'sesiones:detalle_evolucion' evolucion.pk %}">
+                                        <td class="ps-3"><strong>{{ evolucion.fecha|date:"d/m/Y" }}</strong></td>
+                                        <td>{% if evolucion.rango_movimiento %}<span class="badge bg-primary">{{ evolucion.rango_movimiento }}°</span>{% else %}-{% endif %}</td>
+                                        <td>{% if evolucion.fuerza_muscular %}<span class="badge bg-info">{{ evolucion.fuerza_muscular }}/5</span>{% else %}-{% endif %}</td>
+                                        <td>{% if evolucion.dolor_promedio <= 3 %}<span class="badge bg-success">{{ evolucion.dolor_promedio }}/10</span>{% elif evolucion.dolor_promedio <= 6 %}<span class="badge bg-warning text-dark">{{ evolucion.dolor_promedio }}/10</span>{% else %}<span class="badge bg-danger">{{ evolucion.dolor_promedio }}/10</span>{% endif %}</td>
+                                        <td>{{ evolucion.peso|default:"-" }} kg</td>
+                                        <td><small>{{ evolucion.logros|truncatewords:10|default:"-" }}</small></td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4"><p class="text-muted">No hay evoluciones registradas</p></div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 📈 GRÁFICOS DE PROGRESO -->
+{% if sesiones or evoluciones %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">📈 Gráficos de Progreso</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    {% if fechas_sesiones and dolor_pre %}
+                    <div class="col-md-6">
+                        <div class="bg-light rounded-3 p-3">
+                            <h6 class="text-center text-muted mb-3">😣 Evolución del Dolor</h6>
+                            <canvas id="graficoDolor" height="250"></canvas>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if fechas_evoluciones and rom_data %}
+                    <div class="col-md-6">
+                        <div class="bg-light rounded-3 p-3">
+                            <h6 class="text-center text-muted mb-3">📐 ROM y Fuerza Muscular</h6>
+                            <canvas id="graficoROM" height="250"></canvas>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Notas privadas -->
+{% if paciente.notas_privadas %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-warning text-dark"><h6 class="mb-0">🔒 Notas Privadas</h6></div>
+                <div class="card-body">{{ paciente.notas_privadas|linebreaks }}</div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    // Filas clickeables
+    document.querySelectorAll('.session-row').forEach(function(row) {
+        row.addEventListener('click', function() {
+            var url = this.getAttribute('data-url');
+            if (url) window.location.href = url;
+        });
+    });
+    
+    // Gráfico de Dolor
+    {% if fechas_sesiones and dolor_pre %}
+    var ctxDolor = document.getElementById('graficoDolor');
+    if (ctxDolor) {
+        new Chart(ctxDolor, {
+            type: 'line',
+            data: {
+                labels: {{ fechas_sesiones|safe }},
+                datasets: [{
+                    label: 'Dolor Pre-sesión',
+                    data: {{ dolor_pre|safe }},
+                    borderColor: '#e53e3e',
+                    backgroundColor: 'rgba(229,62,62,0.1)',
+                    tension: 0.3,
+                    fill: true,
+                    pointRadius: 5,
+                    pointBackgroundColor: '#e53e3e'
+                }, {
+                    label: 'Dolor Post-sesión',
+                    data: {{ dolor_post|safe }},
+                    borderColor: '#48bb78',
+                    backgroundColor: 'rgba(72,187,120,0.1)',
+                    tension: 0.3,
+                    fill: true,
+                    pointRadius: 5,
+                    pointBackgroundColor: '#48bb78'
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { position: 'bottom' } },
+                scales: {
+                    y: { min: 0, max: 10, ticks: { stepSize: 1 }, title: { display: true, text: 'Escala EVA (0-10)' } }
+                }
+            }
+        });
+    }
+    {% endif %}
+    
+    // Gráfico de ROM y Fuerza
+    {% if fechas_evoluciones and rom_data %}
+    var ctxROM = document.getElementById('graficoROM');
+    if (ctxROM) {
+        new Chart(ctxROM, {
+            type: 'bar',
+            data: {
+                labels: {{ fechas_evoluciones|safe }},
+                datasets: [{
+                    label: 'ROM (°)',
+                    data: {{ rom_data|safe }},
+                    backgroundColor: 'rgba(102,126,234,0.7)',
+                    borderRadius: 8,
+                    order: 1
+                }, {
+                    label: 'Fuerza (0-5)',
+                    data: {{ fuerza_data|safe }},
+                    backgroundColor: 'rgba(56,178,172,0.7)',
+                    borderRadius: 8,
+                    order: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { position: 'bottom' } },
+                scales: {
+                    y: { beginAtZero: true, title: { display: true, text: 'Valor' } }
+                }
+            }
+        });
+    }
+    {% endif %}
+</script>
+{% endblock %}

@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ titulo }} - Kinesiología{% endblock %}
+{% block page_title %}{{ titulo }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="bi bi-person-plus"></i> {{ titulo }}</h5>
+    </div>
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+            
+            <!-- Datos Personales -->
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0"><i class="bi bi-person"></i> Datos Personales</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            {{ form.nombre|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.apellido|as_crispy_field }}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4">
+                            {{ form.dni|as_crispy_field }}
+                        </div>
+                        <div class="col-md-4">
+                            {{ form.fecha_nacimiento|as_crispy_field }}
+                        </div>
+                        <div class="col-md-4">
+                            {{ form.genero|as_crispy_field }}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            {{ form.email|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.telefono|as_crispy_field }}
+                        </div>
+                    </div>
+                    {{ form.direccion|as_crispy_field }}
+                </div>
+            </div>
+            
+            <!-- Cobertura Médica -->
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0"><i class="bi bi-shield-check"></i> Cobertura Médica</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            {{ form.obra_social|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.numero_afiliado|as_crispy_field }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Datos Clínicos -->
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0"><i class="bi bi-clipboard-pulse"></i> Datos Clínicos</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            {{ form.diagnostico_medico|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.medico_derivante|as_crispy_field }}
+                        </div>
+                    </div>
+                    {{ form.motivo_consulta|as_crispy_field }}
+                    <div class="row">
+                        <div class="col-md-6">
+                            {{ form.zona_afectada|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.foto|as_crispy_field }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Antecedentes -->
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0"><i class="bi bi-journal-medical"></i> Antecedentes y Medicación</h6>
+                </div>
+                <div class="card-body">
+                    {{ form.medicacion_actual|as_crispy_field }}
+                    {{ form.antecedentes|as_crispy_field }}
+                    <div class="row">
+                        <div class="col-md-6">
+                            {{ form.cirugias_previas|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.alergias|as_crispy_field }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Notas -->
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0"><i class="bi bi-lock"></i> Notas Privadas</h6>
+                </div>
+                <div class="card-body">
+                    {{ form.notas_privadas|as_crispy_field }}
+                </div>
+            </div>
+            
+            <!-- Botones -->
+            <div class="d-flex justify-content-between">
+                <a href="{% url 'pacientes:lista' %}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Volver a Pacientes
+                </a>
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-check-lg"></i> Guardar Paciente
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Asegurar que los campos de fecha funcionen correctamente
+    document.addEventListener('DOMContentLoaded', function() {
+        var fechaInput = document.querySelector('input[type="date"]');
+        if (fechaInput && !fechaInput.value) {
+            // Si está vacío, poner fecha por defecto (hoy - 30 años)
+            var hoy = new Date();
+            hoy.setFullYear(hoy.getFullYear() - 30);
+            fechaInput.value = hoy.toISOString().split('T')[0];
+        }
+    });
+</script>
+{% endblock %}

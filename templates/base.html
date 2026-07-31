@@ -1,0 +1,413 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Kinesiología App{% endblock %}</title>
+    
+    <!-- Bootstrap 5 CSS LOCAL -->
+    <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet">
+    <!-- Bootstrap Icons LOCAL -->
+    <link href="{% static 'css/bootstrap-icons.css' %}" rel="stylesheet">
+    <!-- FullCalendar CSS LOCAL -->
+    <link href="{% static 'fullcalendar/main.min.css' %}" rel="stylesheet">
+    
+    {% block extra_css %}{% endblock %}
+    
+    <style>
+        :root {
+            --sidebar-width: 280px;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            overflow-x: hidden;
+        }
+        
+        /* Sidebar fijo */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: var(--sidebar-width);
+            min-height: 100vh;
+            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            z-index: 1000;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 5px 0 25px rgba(0,0,0,0.3);
+        }
+        
+        /* Logo */
+        .sidebar-brand {
+            padding: 25px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+        }
+        .sidebar-brand .logo-icon {
+            font-size: 2.5rem;
+            color: #667eea;
+            background: rgba(255,255,255,0.1);
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+        .sidebar-brand h5 {
+            color: white;
+            font-weight: 700;
+            margin: 5px 0 0 0;
+            font-size: 1.1rem;
+        }
+        .sidebar-brand small {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        /* Navegación */
+        .sidebar-nav {
+            flex: 1;
+            padding: 20px 0;
+        }
+        .sidebar-nav .nav {
+            padding: 0 15px;
+        }
+        .sidebar-nav .nav-item {
+            margin-bottom: 5px;
+        }
+        .sidebar-nav .nav-link {
+            color: rgba(255,255,255,0.7);
+            border-radius: 12px;
+            padding: 12px 15px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+            font-size: 0.95rem;
+            position: relative;
+        }
+        .sidebar-nav .nav-link i {
+            font-size: 1.2rem;
+            margin-right: 12px;
+            width: 24px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        .sidebar-nav .nav-link:hover {
+            color: white;
+            background: rgba(255,255,255,0.1);
+            transform: translateX(5px);
+        }
+        .sidebar-nav .nav-link.active {
+            color: white;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            font-weight: 600;
+        }
+        .sidebar-nav .nav-link.active i {
+            color: #ffd700;
+        }
+        
+        /* Badge de notificaciones */
+        .badge-notification {
+            position: absolute;
+            right: 10px;
+            background: #ff4757;
+            color: white;
+            font-size: 0.7rem;
+            padding: 3px 7px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+        
+        /* Separador de sección */
+        .sidebar-section-title {
+            color: rgba(255,255,255,0.4);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            padding: 20px 30px 10px;
+            font-weight: 700;
+        }
+        
+        /* Área de usuario */
+        .sidebar-user {
+            padding: 15px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            margin-top: auto;
+        }
+        .user-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 15px;
+            transition: all 0.3s;
+        }
+        .user-card:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-right: 12px;
+            box-shadow: 0 3px 10px rgba(102, 126, 234, 0.4);
+        }
+        .user-details {
+            flex: 1;
+        }
+        .user-name {
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            line-height: 1.2;
+        }
+        .user-role {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.75rem;
+        }
+        .btn-logout {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.8);
+            border: 1px solid rgba(255,255,255,0.1);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+        }
+        .btn-logout:hover {
+            background: rgba(255, 71, 87, 0.2);
+            border-color: rgba(255, 71, 87, 0.3);
+            color: #ff6b7a;
+        }
+        
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 20px 25px;
+            min-height: 100vh;
+            background-color: #f8f9fa;
+            width: calc(100% - var(--sidebar-width));
+            max-width: 100%;
+        }
+        
+        /* Header de página */
+        .page-header {
+            background: white;
+            border-radius: 15px;
+            padding: 20px 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .page-header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin: 0;
+        }
+        .page-header .breadcrumb {
+            margin: 0;
+            padding: 0;
+            background: none;
+        }
+        
+        /* Cards mejorados */
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+        .card:hover {
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .card-header {
+            border-radius: 15px 15px 0 0 !important;
+            border-bottom: none;
+        }
+        
+        /* Alertas */
+        .alert {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: relative;
+                min-height: auto;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+        }
+        
+        /* Scrollbar personalizado */
+        .sidebar::-webkit-scrollbar {
+            width: 5px;
+        }
+        .sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <!-- Sidebar Fijo -->
+            <nav class="sidebar">
+                <!-- Logo -->
+                <div class="sidebar-brand">
+                    <div class="logo-icon">
+                        <i class="bi bi-heart-pulse"></i>
+                    </div>
+                    <h5>Kinesiología Pro</h5>
+                    <small>Sistema de Gestión</small>
+                </div>
+                
+                <!-- Navegación -->
+                <div class="sidebar-nav">
+                    <div class="sidebar-section-title">Principal</div>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.app_name == 'dashboard' %}active{% endif %}" 
+                               href="{% url 'dashboard:home' %}">
+                                <i class="bi bi-speedometer2"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.app_name == 'pacientes' %}active{% endif %}" 
+                               href="{% url 'pacientes:lista' %}">
+                                <i class="bi bi-people"></i> Pacientes
+                            </a>
+                        </li>
+                    </ul>
+                    
+                    <div class="sidebar-section-title">Gestión</div>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.app_name == 'turnos' %}active{% endif %}" 
+                               href="{% url 'turnos:agenda' %}">
+                                <i class="bi bi-calendar-check"></i> Turnos
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.app_name == 'ejercicios' %}active{% endif %}" 
+                               href="{% url 'ejercicios:lista' %}">
+                                <i class="bi bi-journal-medical"></i> Ejercicios
+                            </a>
+                        </li>
+                    </ul>
+                    
+                    <div class="sidebar-section-title">Sistema</div>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/">
+                                <i class="bi bi-gear"></i> Administración
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Usuario -->
+                <div class="sidebar-user">
+                    <div class="user-card">
+                        <div class="user-info">
+                            <div class="user-avatar">
+                                {{ user.username|first|upper }}
+                            </div>
+                            <div class="user-details">
+                                <div class="user-name">{{ user.get_full_name|default:user.username }}</div>
+                                <div class="user-role">Kinesiólogo</div>
+                            </div>
+                        </div>
+                        <a href="{% url 'logout' %}" class="btn-logout">
+                            <i class="bi bi-box-arrow-right"></i> Cerrar Sesión
+                        </a>
+                    </div>
+                </div>
+            </nav>
+            
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- Page Header -->
+                <div class="page-header">
+                    <h1>{% block page_title %}{% endblock %}</h1>
+                    {% block breadcrumb %}{% endblock %}
+                </div>
+                
+                <!-- Mensajes -->
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            <i class="bi bi-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' or message.tags == 'danger' %}exclamation-circle{% elif message.tags == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %} me-2"></i>
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                
+                <!-- Contenido -->
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+    
+    <!-- Scripts -->
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'js/htmx.min.js' %}"></script>
+    <script src="{% static 'fullcalendar/index.global.min.js' %}"></script>
+    <script src="{% static 'fullcalendar/es.global.min.js' %}"></script>
+    
+    <script>
+        // Cerrar alertas automáticamente después de 5 segundos
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(function() {
+                var alerts = document.querySelectorAll('.alert');
+                alerts.forEach(function(alert) {
+                    var bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                });
+            }, 5000);
+        });
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

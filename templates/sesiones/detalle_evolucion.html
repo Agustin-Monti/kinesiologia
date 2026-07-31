@@ -1,0 +1,335 @@
+{% extends 'base.html' %}
+
+{% block title %}Evolución - {{ evolucion.paciente }}{% endblock %}
+{% block page_title %}Detalle de Evolución{% endblock %}
+
+{% block extra_css %}
+<style>
+    .evolucion-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 20px;
+        padding: 25px;
+        color: white;
+        margin-bottom: 25px;
+    }
+    .evolucion-header h4 {
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+    .evolucion-header .badge-paciente {
+        background: rgba(255,255,255,0.2);
+        padding: 8px 15px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+    }
+    
+    .metric-card {
+        border: none;
+        border-radius: 15px;
+        padding: 20px;
+        text-align: center;
+        transition: all 0.3s;
+        height: 100%;
+    }
+    .metric-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+    }
+    .metric-icon {
+        font-size: 2rem;
+        margin-bottom: 10px;
+    }
+    .metric-value {
+        font-size: 2.5rem;
+        font-weight: 800;
+        line-height: 1;
+    }
+    .metric-label {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #718096;
+        margin-top: 5px;
+    }
+    .metric-unit {
+        font-size: 1rem;
+        font-weight: 600;
+        opacity: 0.7;
+    }
+    
+    .content-card {
+        border: none;
+        border-radius: 15px;
+        margin-bottom: 20px;
+        overflow: hidden;
+    }
+    .content-card .card-header {
+        padding: 15px 20px;
+        font-weight: 700;
+        border-bottom: none;
+    }
+    .content-card .card-body {
+        padding: 20px;
+    }
+    
+    .progress-rom {
+        height: 10px;
+        border-radius: 10px;
+        background: #e2e8f0;
+        margin-top: 10px;
+        overflow: hidden;
+    }
+    .progress-rom-fill {
+        height: 100%;
+        border-radius: 10px;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        transition: width 1s;
+    }
+    
+    .dolor-indicator {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .dolor-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+
+    .btn-pdf {
+        background: #e53e3e;
+        color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 10px 20px;
+        font-weight: 600;
+        transition: all 0.3s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .btn-pdf:hover {
+        background: #c53030;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(229,62,62,0.4);
+        color: white;
+    }
+    
+    .btn-back {
+        border-radius: 12px;
+        padding: 12px 25px;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+    .btn-back:hover {
+        transform: translateX(-5px);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        
+        <!-- Encabezado -->
+        <div class="evolucion-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <small class="text-white-50">EVOLUCIÓN KINÉSICA</small>
+                    <h4>{{ evolucion.paciente.nombre_completo }}</h4>
+                    <span class="badge-paciente">
+                        📅 {{ evolucion.fecha|date:"l d \d\e F \d\e Y" }}
+                    </span>
+                </div>
+                <div class="text-end">
+                    <small class="text-white-50">PROGRESO</small>
+                    <h2 class="mb-0">{{ evolucion.paciente.cantidad_sesiones }} sesiones</h2>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Métricas -->
+        <div class="row g-3 mb-4">
+            <!-- ROM -->
+            <div class="col-md-3">
+                <div class="card text-center shadow-sm" style="border-radius: 15px;">
+                    <div class="card-body p-3">
+                        <div style="font-size: 2rem;">📐</div>
+                        <div class="fs-2 fw-bold text-primary">{{ evolucion.rango_movimiento }}<small class="fs-6">°</small></div>
+                        <div class="text-muted small text-uppercase">Rango Movimiento</div>
+                        <div class="progress mt-2" style="height: 8px;">
+                            <div class="progress-bar bg-primary rom-bar" data-width="{{ evolucion.rango_movimiento }}"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Fuerza Muscular -->
+            <div class="col-md-3">
+                <div class="card text-center shadow-sm" style="border-radius: 15px;">
+                    <div class="card-body p-3">
+                        <div style="font-size: 2rem;">💪</div>
+                        <div class="fs-2 fw-bold text-info">{{ evolucion.fuerza_muscular }}<small class="fs-6">/5</small></div>
+                        <div class="text-muted small text-uppercase">Fuerza Muscular</div>
+                        <div class="d-flex justify-content-center gap-1 mt-2 fuerza-badges" data-nivel="{{ evolucion.fuerza_muscular }}">
+                            <span class="badge bg-info">1</span>
+                            <span class="badge bg-info">2</span>
+                            <span class="badge bg-info">3</span>
+                            <span class="badge bg-info">4</span>
+                            <span class="badge bg-info">5</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Dolor -->
+            <div class="col-md-3">
+                <div class="card text-center shadow-sm" style="border-radius: 15px;">
+                    <div class="card-body p-3">
+                        <div style="font-size: 2rem;">😣</div>
+                        <div class="fs-2 fw-bold 
+                            {% if evolucion.dolor_promedio <= 3 %}text-success
+                            {% elif evolucion.dolor_promedio <= 6 %}text-warning
+                            {% else %}text-danger{% endif %}">
+                            {{ evolucion.dolor_promedio }}<small class="fs-6">/10</small>
+                        </div>
+                        <div class="text-muted small text-uppercase">Dolor Promedio</div>
+                        <div class="mt-2">
+                            {% if evolucion.dolor_promedio <= 3 %}
+                                <span class="badge bg-success">Bajo</span>
+                            {% elif evolucion.dolor_promedio <= 6 %}
+                                <span class="badge bg-warning text-dark">Moderado</span>
+                            {% else %}
+                                <span class="badge bg-danger">Alto</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Peso -->
+            <div class="col-md-3">
+                <div class="card text-center shadow-sm" style="border-radius: 15px;">
+                    <div class="card-body p-3">
+                        <div style="font-size: 2rem;">⚖️</div>
+                        <div class="fs-2 fw-bold text-success">{{ evolucion.peso|default:"-" }}<small class="fs-6">kg</small></div>
+                        <div class="text-muted small text-uppercase">Peso Corporal</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Detalles -->
+        <div class="row g-3">
+            {% if evolucion.capacidad_funcional %}
+                <div class="col-md-6">
+                    <div class="content-card shadow-sm">
+                        <div class="card-header bg-white text-primary">
+                            🏃 Capacidad Funcional
+                        </div>
+                        <div class="card-body">
+                            {{ evolucion.capacidad_funcional|linebreaks }}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+            
+            {% if evolucion.limitaciones %}
+                <div class="col-md-6">
+                    <div class="content-card shadow-sm">
+                        <div class="card-header bg-white text-warning">
+                            ⚠️ Limitaciones
+                        </div>
+                        <div class="card-body">
+                            {{ evolucion.limitaciones|linebreaks }}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+        
+        {% if evolucion.logros %}
+            <div class="content-card shadow-sm">
+                <div class="card-header text-white" style="background: linear-gradient(135deg, #48bb78, #38a169);">
+                    🏆 Logros Alcanzados
+                </div>
+                <div class="card-body">
+                    {{ evolucion.logros|linebreaks }}
+                </div>
+            </div>
+        {% endif %}
+        
+        <div class="row g-3">
+            {% if evolucion.objetivos_corto_plazo %}
+                <div class="col-md-6">
+                    <div class="content-card shadow-sm">
+                        <div class="card-header bg-white text-info">
+                            🎯 Objetivos a Corto Plazo
+                        </div>
+                        <div class="card-body">
+                            {{ evolucion.objetivos_corto_plazo|linebreaks }}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+            
+            {% if evolucion.objetivos_largo_plazo %}
+                <div class="col-md-6">
+                    <div class="content-card shadow-sm">
+                        <div class="card-header bg-white text-primary">
+                            🏁 Objetivos a Largo Plazo
+                        </div>
+                        <div class="card-body">
+                            {{ evolucion.objetivos_largo_plazo|linebreaks }}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+        
+        {% if evolucion.observaciones %}
+            <div class="content-card shadow-sm">
+                <div class="card-header bg-white text-secondary">
+                    📝 Observaciones
+                </div>
+                <div class="card-body">
+                    {{ evolucion.observaciones|linebreaks }}
+                </div>
+            </div>
+        {% endif %}
+        
+        <!-- Botones de acción -->
+        <div class="d-flex justify-content-between align-items-center mt-4 mb-5">
+            <a href="{% url 'pacientes:detalle' evolucion.paciente.pk %}" class="btn btn-back btn-secondary">
+                ← Volver al Paciente
+            </a>
+            
+            <a href="{% url 'reportes:evolucion_pdf' evolucion.pk %}" class="btn-pdf" target="_blank">
+                📄 Descargar PDF
+            </a>
+        </div>
+        
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Barra de ROM
+    document.querySelectorAll('.rom-bar').forEach(function(bar) {
+        bar.style.width = bar.getAttribute('data-width') + '%';
+    });
+    
+    // Badges de fuerza
+    document.querySelectorAll('.fuerza-badges').forEach(function(container) {
+        var nivel = parseInt(container.getAttribute('data-nivel'));
+        var badges = container.querySelectorAll('.badge');
+        badges.forEach(function(badge, index) {
+            badge.style.opacity = (index < nivel) ? '1' : '0.2';
+        });
+    });
+</script>
+{% endblock %}

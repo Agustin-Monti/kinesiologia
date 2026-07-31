@@ -1,0 +1,41 @@
+============================================
+  KINESIOLOGÍA PRO - Sistema de Gestión
+============================================
+
+REQUISITOS:
+- Windows 10/11
+- Python 3.10 o superior instalado
+  (Descargar de: https://www.python.org/downloads/)
+
+INSTALACIÓN (PRIMERA VEZ):
+1. Instalar Python (marcar "Add Python to PATH")
+2. Abrir PowerShell como administrador en esta carpeta
+3. Ejecutar: python -m venv venv
+4. Ejecutar: .\venv\Scripts\Activate.ps1
+5. Ejecutar: pip install -r requirements.txt
+6. Ejecutar: python manage.py migrate
+7. Ejecutar: python manage.py createsuperuser
+   (Ingresar usuario, email y contraseña)
+8. Listo! Cerrar PowerShell
+
+PARA INICIAR EL SISTEMA (SIEMPRE):
+- Doble clic en INICIAR.bat
+- Abrir navegador en http://127.0.0.1:8000
+- Iniciar sesión con el usuario y contraseña creados
+
+FUNCIONALIDADES:
+- Dashboard con estadísticas de pacientes y turnos
+- Gestión completa de pacientes (historia clínica)
+- Agenda de turnos con calendario interactivo
+- Registro de sesiones kinésicas
+- Evolución de pacientes con gráficos de progreso
+- Biblioteca de ejercicios con filtros
+- Planes de ejercicios personalizados por paciente
+- PDF descargables (historia clínica, sesiones, evoluciones, planes)
+
+SOPORTE TÉCNICO:
+[Agustin Monti]
+[+54 3445 403689]
+[agustinnicolasmonti@gmail.com]
+
+============================================

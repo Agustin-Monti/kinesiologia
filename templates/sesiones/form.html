@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ titulo }} - Kinesiología{% endblock %}
+{% block page_title %}{{ titulo }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Datos de la Sesión</h5>
+                            {{ form.fecha|as_crispy_field }}
+                            {{ form.tipo_tratamiento|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Evaluación del Dolor</h5>
+                            {{ form.dolor_pre_sesion|as_crispy_field }}
+                            {{ form.dolor_post_sesion|as_crispy_field }}
+                            {{ form.rango_movimiento|as_crispy_field }}
+                            {{ form.fuerza_muscular|as_crispy_field }}
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <h5>Detalles</h5>
+                            {{ form.observaciones|as_crispy_field }}
+                            {{ form.ejercicios_realizados|as_crispy_field }}
+                            {{ form.tecnicas_aplicadas|as_crispy_field }}
+                            {{ form.proxima_sesion|as_crispy_field }}
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mt-3">
+                        <a href="{% url 'pacientes:detalle' paciente.pk %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Volver
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg"></i> Guardar Sesión
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

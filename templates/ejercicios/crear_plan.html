@@ -1,0 +1,434 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Plan de Ejercicios - {{ paciente }}{% endblock %}
+{% block page_title %}Plan de Ejercicios{% endblock %}
+
+{% block extra_css %}
+<style>
+    .plan-hero {
+        background: linear-gradient(135deg, #48bb78, #38a169);
+        border-radius: 20px;
+        padding: 25px 30px;
+        color: white;
+        margin-bottom: 25px;
+    }
+    
+    .section-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        margin-bottom: 20px;
+        overflow: hidden;
+    }
+    .section-header {
+        padding: 16px 24px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .section-body {
+        padding: 20px 24px;
+    }
+    
+    .ejercicio-row {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 15px;
+        border-radius: 12px;
+        margin-bottom: 8px;
+        background: #fafafa;
+        transition: all 0.2s;
+    }
+    .ejercicio-row:hover {
+        background: #f0f0f0;
+    }
+    .ejercicio-num {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.9rem;
+        flex-shrink: 0;
+    }
+    .ejercicio-info {
+        flex: 1;
+        min-width: 0;
+    }
+    .ejercicio-nombre {
+        font-weight: 600;
+        color: #2d3748;
+    }
+    .ejercicio-meta {
+        font-size: 0.8rem;
+        color: #718096;
+    }
+    
+    .metric-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 0.85rem;
+        background: white;
+        border: 1px solid #e2e8f0;
+    }
+    .metric-tag .val {
+        color: #667eea;
+    }
+    
+    .btn-delete-ejercicio {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        border: 1px solid #fed7d7;
+        background: #fff5f5;
+        color: #e53e3e;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+    }
+    .btn-delete-ejercicio:hover {
+        background: #e53e3e;
+        color: white;
+        border-color: #e53e3e;
+    }
+    
+    .empty-plan {
+        text-align: center;
+        padding: 40px 20px;
+        color: #a0aec0;
+    }
+    
+    /* Modal de confirmación */
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        z-index: 9999;
+        left: 0; top: 0;
+        width: 100%; height: 100%;
+        background: rgba(0,0,0,0.4);
+        backdrop-filter: blur(4px);
+        align-items: center;
+        justify-content: center;
+    }
+    .modal-overlay.show {
+        display: flex;
+    }
+    .modal-confirm {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        width: 90%;
+        max-width: 420px;
+        text-align: center;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        animation: popIn 0.3s ease;
+    }
+    .modal-confirm .icon {
+        font-size: 3rem;
+        margin-bottom: 15px;
+    }
+    .modal-confirm h5 {
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+    .modal-confirm p {
+        color: #718096;
+        font-size: 0.9rem;
+        margin-bottom: 20px;
+    }
+    .modal-confirm .actions {
+        display: flex;
+        gap: 10px;
+    }
+    .modal-confirm .actions button,
+    .modal-confirm .actions a {
+        flex: 1;
+        padding: 10px;
+        border-radius: 10px;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        text-decoration: none;
+        font-size: 0.9rem;
+    }
+    .btn-cancel {
+        background: #f0f0f0;
+        color: #4a5568;
+    }
+    .btn-danger-confirm {
+        background: #e53e3e;
+        color: white;
+    }
+    
+    @keyframes popIn {
+        from { transform: scale(0.9); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
+    
+    /* Buscador */
+    .search-input {
+        border-radius: 10px;
+        padding: 10px 15px 10px 38px;
+        border: 2px solid #e2e8f0;
+        width: 100%;
+        transition: all 0.3s;
+    }
+    .search-input:focus {
+        border-color: #667eea;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+    }
+    .search-wrapper {
+        position: relative;
+    }
+    .search-wrapper i {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #a0aec0;
+    }
+    .form-control, .form-select {
+        border-radius: 10px;
+        border: 2px solid #e2e8f0;
+        padding: 8px 12px;
+        transition: all 0.2s;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+    }
+    .input-group-text {
+        border: 2px solid #e2e8f0;
+    }
+    #id_ejercicio option {
+        padding: 8px 12px;
+        white-space: nowrap;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        
+        <!-- Hero -->
+        <div class="plan-hero">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <small class="text-white-50">PLAN DE EJERCICIOS</small>
+                    <h4 class="mb-1">{{ paciente.nombre_completo }}</h4>
+                    <span class="badge bg-white text-dark">{{ paciente.zona_afectada }}</span>
+                    <small class="text-white-50 ms-2">{{ paciente.diagnostico_medico|truncatewords:6 }}</small>
+                </div>
+                {% if ejercicios_plan %}
+                <a href="{% url 'reportes:plan_pdf' plan.pk %}" class="btn btn-light rounded-pill fw-bold" target="_blank">
+                    📄 Descargar PDF
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- AGREGAR EJERCICIO (ancho completo) -->
+        <div class="section-card">
+            <div class="section-header text-white" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+                ➕ Agregar Ejercicio de la Biblioteca
+            </div>
+            <div class="section-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row g-3 align-items-end">
+                        <!-- Buscar + Select Ejercicio -->
+                        <div class="col-md-5">
+                            <label class="fw-bold small text-muted mb-1">BUSCAR Y SELECCIONAR EJERCICIO</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white" style="border-radius: 10px 0 0 10px; border-right: none;">
+                                    🔍
+                                </span>
+                                <input type="text" id="searchEjercicio" class="form-control" 
+                                       placeholder="Escribí para filtrar..." 
+                                       style="border-left: none; border-right: none; border-radius: 0;">
+                                <select name="ejercicio" id="id_ejercicio" class="form-select" 
+                                        style="border-radius: 0 10px 10px 0; min-width: 250px; max-width: 100%;">
+                                    <option value="">Seleccionar ejercicio...</option>
+                                    {% for ejercicio in ejercicios_disponibles %}
+                                        <option value="{{ ejercicio.pk }}">
+                                            {{ ejercicio.nombre }} ({{ ejercicio.get_zona_objetivo_display }})
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Series -->
+                        <div class="col-md-1">
+                            <label class="fw-bold small text-muted mb-1">SERIES</label>
+                            <input type="number" name="series" value="3" min="1" max="10" 
+                                   class="form-control text-center fw-bold" style="border-radius: 10px;">
+                        </div>
+                        
+                        <!-- Repeticiones -->
+                        <div class="col-md-1">
+                            <label class="fw-bold small text-muted mb-1">REPS</label>
+                            <input type="number" name="repeticiones" value="10" min="1" max="50" 
+                                   class="form-control text-center fw-bold" style="border-radius: 10px;">
+                        </div>
+                        
+                        <!-- Descanso -->
+                        <div class="col-md-1">
+                            <label class="fw-bold small text-muted mb-1">DESCANSO</label>
+                            <div class="input-group">
+                                <input type="number" name="descanso_segundos" value="60" min="10" max="300" step="5" 
+                                       class="form-control text-center fw-bold" style="border-radius: 10px 0 0 10px;">
+                                <span class="input-group-text bg-light text-muted small" style="border-radius: 0 10px 10px 0;">seg</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Orden -->
+                        <div class="col-md-1">
+                            <label class="fw-bold small text-muted mb-1">ORDEN</label>
+                            <input type="number" name="orden" value="{{ ejercicios_plan.count|add:'1' }}" min="1" max="50" 
+                                   class="form-control text-center fw-bold" style="border-radius: 10px;">
+                        </div>
+                        
+                        <!-- Botón Agregar -->
+                        <div class="col-md-1">
+                            <button type="submit" name="agregar_ejercicio" 
+                                    class="btn btn-success w-100 fw-bold fs-5" 
+                                    style="border-radius: 10px; height: 42px; display: flex; align-items: center; justify-content: center;">
+                                ➕
+                            </button>
+                        </div>
+                        
+                        <!-- Espacio restante -->
+                        <div class="col-md-2"></div>
+                    </div>
+                    
+                    <!-- Notas -->
+                    <div class="mt-3">
+                        <label class="fw-bold small text-muted mb-1">NOTAS (opcional)</label>
+                        <input type="text" name="notas" class="form-control" 
+                               placeholder="Ej: Hacer lento, controlar respiración..." 
+                               style="border-radius: 10px;">
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- EJERCICIOS DEL PLAN (ancho completo) -->
+        <div class="section-card">
+            <div class="section-header text-white" style="background: linear-gradient(135deg, #48bb78, #38a169);">
+                ✅ Ejercicios del Plan ({{ ejercicios_plan.count }})
+            </div>
+            <div class="section-body">
+                {% if ejercicios_plan %}
+                    {% for ep in ejercicios_plan %}
+                        <div class="ejercicio-row">
+                            <div class="ejercicio-num">{{ ep.orden }}</div>
+                            <div class="ejercicio-info">
+                                <div class="ejercicio-nombre">{{ ep.ejercicio.nombre }}</div>
+                                <div class="ejercicio-meta">
+                                    {{ ep.ejercicio.get_zona_objetivo_display }} · {{ ep.ejercicio.get_dificultad_display }}
+                                    {% if ep.notas %}<br>💬 {{ ep.notas }}{% endif %}
+                                </div>
+                            </div>
+                            <span class="metric-tag"><span class="val">{{ ep.series }}</span> series</span>
+                            <span class="metric-tag"><span class="val">{{ ep.repeticiones }}</span> reps</span>
+                            <span class="metric-tag"><span class="val">{{ ep.descanso_segundos }}s</span></span>
+                            <button class="btn-delete-ejercicio" onclick="confirmDelete('{% url 'ejercicios:eliminar_ejercicio_plan' ep.pk %}', '{{ ep.ejercicio.nombre|escapejs }}')" title="Eliminar ejercicio">
+                                ✕
+                            </button>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-plan">
+                        <div style="font-size: 3rem;">📋</div>
+                        <h6>No hay ejercicios en el plan</h6>
+                        <p class="small">Agregá ejercicios desde la biblioteca usando el formulario de arriba</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- OBSERVACIONES (ancho completo) -->
+        <div class="section-card">
+            <div class="section-header bg-light">
+                📝 Observaciones del Plan
+            </div>
+            <div class="section-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <textarea name="observaciones" class="form-control" rows="3" 
+                              placeholder="Ej: Realizar 3 veces por semana. Aumentar carga gradualmente. Aplicar hielo después de cada sesión.">{{ plan.observaciones }}</textarea>
+                    <button type="submit" name="guardar_observaciones" class="btn btn-primary rounded-pill fw-bold mt-3 px-4">💾 Guardar Observaciones</button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="text-center mb-5">
+            <a href="{% url 'pacientes:detalle' paciente.pk %}" class="btn btn-secondary rounded-pill px-4">← Volver al Paciente</a>
+        </div>
+        
+    </div>
+</div>
+
+<!-- MODAL DE CONFIRMACIÓN -->
+<div id="deleteModal" class="modal-overlay">
+    <div class="modal-confirm">
+        <div class="icon">⚠️</div>
+        <h5>¿Eliminar ejercicio?</h5>
+        <p id="deleteMessage">¿Estás seguro de que querés eliminar este ejercicio del plan?</p>
+        <div class="actions">
+            <button class="btn-cancel" onclick="closeDeleteModal()">Cancelar</button>
+            <a href="#" id="deleteLink" class="btn-danger-confirm">Eliminar</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Buscar ejercicios
+    document.getElementById('searchEjercicio').addEventListener('input', function() {
+        var search = this.value.toLowerCase();
+        var select = document.getElementById('id_ejercicio');
+        for (var i = 0; i < select.options.length; i++) {
+            select.options[i].style.display = select.options[i].text.toLowerCase().includes(search) ? '' : 'none';
+        }
+    });
+    
+    // Modal de confirmación para eliminar
+    function confirmDelete(url, nombre) {
+        document.getElementById('deleteMessage').innerText = '¿Eliminar "' + nombre + '" del plan?';
+        document.getElementById('deleteLink').href = url;
+        document.getElementById('deleteModal').classList.add('show');
+    }
+    
+    function closeDeleteModal() {
+        document.getElementById('deleteModal').classList.remove('show');
+    }
+    
+    // Cerrar modal con ESC o clic fuera
+    document.getElementById('deleteModal').addEventListener('click', function(e) {
+        if (e.target === this) closeDeleteModal();
+    });
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeDeleteModal();
+    });
+</script>
+{% endblock %}

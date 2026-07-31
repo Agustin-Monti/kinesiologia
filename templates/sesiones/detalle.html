@@ -1,0 +1,333 @@
+{% extends 'base.html' %}
+
+{% block title %}Sesión - {{ sesion.paciente }}{% endblock %}
+{% block page_title %}Detalle de Sesión{% endblock %}
+
+{% block extra_css %}
+<style>
+    .sesion-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 20px;
+        padding: 25px 30px;
+        color: white;
+        margin-bottom: 25px;
+    }
+    .sesion-header h4 {
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+    .sesion-header .badge-tipo {
+        background: rgba(255,255,255,0.2);
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+    }
+    
+    .metric-card {
+        border: none;
+        border-radius: 15px;
+        padding: 20px;
+        text-align: center;
+        transition: all 0.3s;
+        height: 100%;
+        background: white;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+    }
+    .metric-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+    .metric-icon {
+        font-size: 1.8rem;
+        margin-bottom: 8px;
+    }
+    .metric-value {
+        font-size: 2.2rem;
+        font-weight: 800;
+        line-height: 1;
+    }
+    .metric-label {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #718096;
+        margin-top: 5px;
+    }
+    
+    .dolor-comparison {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
+    }
+    .dolor-box {
+        text-align: center;
+        padding: 10px 15px;
+        border-radius: 12px;
+        min-width: 80px;
+    }
+    .dolor-pre {
+        background: #fff5f5;
+        border: 2px solid #fc8181;
+    }
+    .dolor-post {
+        background: #f0fff4;
+        border: 2px solid #68d391;
+    }
+    .dolor-value {
+        font-size: 2rem;
+        font-weight: 800;
+        line-height: 1;
+    }
+    .dolor-arrow {
+        font-size: 1.5rem;
+        color: #667eea;
+    }
+    .mejora-badge {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-weight: 700;
+        font-size: 0.85rem;
+    }
+    
+    .content-card {
+        border: none;
+        border-radius: 15px;
+        margin-bottom: 20px;
+        overflow: hidden;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+    }
+    .content-card .card-header {
+        padding: 15px 20px;
+        font-weight: 700;
+        border-bottom: none;
+        background: white;
+    }
+    .content-card .card-body {
+        padding: 20px;
+        background: #fafafa;
+    }
+    
+    .btn-pdf {
+        background: #e53e3e;
+        color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 10px 20px;
+        font-weight: 600;
+        transition: all 0.3s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .btn-pdf:hover {
+        background: #c53030;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(229,62,62,0.4);
+        color: white;
+    }
+    .btn-back {
+        border-radius: 12px;
+        padding: 10px 20px;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+    .btn-back:hover {
+        transform: translateX(-3px);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        
+        <!-- Encabezado -->
+        <div class="sesion-header">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <small class="text-white-50">SESIÓN KINÉSICA</small>
+                    <h4>{{ sesion.paciente.nombre_completo }}</h4>
+                    <span class="badge-tipo">{{ sesion.get_tipo_tratamiento_display }}</span>
+                </div>
+                <div class="text-end">
+                    <div class="text-white-50 small">FECHA</div>
+                    <div class="fs-5 fw-bold">{{ sesion.fecha|date:"d/m/Y" }}</div>
+                    <div>{{ sesion.fecha|time:"H:i" }} hs</div>
+                    {% if sesion.kinesiologo %}
+                        <div class="mt-2 small text-white-50">
+                            Kinesiólogo: {{ sesion.kinesiologo.get_full_name|default:sesion.kinesiologo.username }}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Métricas principales -->
+        <div class="row g-3 mb-4">
+            <!-- Dolor -->
+            <div class="col-md-5">
+                <div class="metric-card">
+                    <div class="metric-icon">😣</div>
+                    <div class="metric-label mb-2">Evolución del Dolor</div>
+                    <div class="dolor-comparison">
+                        <div class="dolor-box dolor-pre">
+                            <small class="text-danger">Pre</small>
+                            <div class="dolor-value text-danger">{{ sesion.dolor_pre_sesion }}</div>
+                            <small class="text-muted">/10</small>
+                        </div>
+                        <div class="dolor-arrow">→</div>
+                        <div class="dolor-box dolor-post">
+                            <small class="text-success">Post</small>
+                            <div class="dolor-value text-success">{{ sesion.dolor_post_sesion }}</div>
+                            <small class="text-muted">/10</small>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        {% with mejora=sesion.mejora_dolor %}
+                            {% if mejora > 0 %}
+                                <span class="mejora-badge bg-success text-white">↓ {{ mejora }} puntos de mejora</span>
+                            {% elif mejora < 0 %}
+                                <span class="mejora-badge bg-danger text-white">↑ {{ mejora }} puntos</span>
+                            {% else %}
+                                <span class="mejora-badge bg-secondary text-white">Sin cambios</span>
+                            {% endif %}
+                        {% endwith %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ROM -->
+            <div class="col-md-3">
+                <div class="metric-card">
+                    <div class="metric-icon">📐</div>
+                    <div class="metric-label">Rango Movimiento</div>
+                    <div class="metric-value text-primary">{{ sesion.rango_movimiento|default:"-" }}<small style="font-size:1rem;">°</small></div>
+                    {% if sesion.rango_movimiento %}
+                    <div class="progress mt-2" style="height: 6px;">
+                        <div class="progress-bar bg-primary rom-fill" data-width="{{ sesion.rango_movimiento }}"></div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Fuerza -->
+            <div class="col-md-2">
+                <div class="metric-card">
+                    <div class="metric-icon">💪</div>
+                    <div class="metric-label">Fuerza</div>
+                    <div class="metric-value text-info">{{ sesion.fuerza_muscular|default:"-" }}<small style="font-size:1rem;">/5</small></div>
+                    {% if sesion.fuerza_muscular %}
+                    <div class="d-flex justify-content-center gap-1 mt-2 fuerza-dots" data-nivel="{{ sesion.fuerza_muscular }}">
+                        <span class="badge bg-info">1</span>
+                        <span class="badge bg-info">2</span>
+                        <span class="badge bg-info">3</span>
+                        <span class="badge bg-info">4</span>
+                        <span class="badge bg-info">5</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Duración -->
+            <div class="col-md-2">
+                <div class="metric-card">
+                    <div class="metric-icon">⏱️</div>
+                    <div class="metric-label">Duración</div>
+                    <div class="metric-value text-success">45<small style="font-size:1rem;">min</small></div>
+                    <small class="text-muted">Sesión estándar</small>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Contenido de la sesión -->
+        {% if sesion.observaciones %}
+            <div class="content-card">
+                <div class="card-header">
+                    📝 Observaciones
+                </div>
+                <div class="card-body">
+                    {{ sesion.observaciones|linebreaks }}
+                </div>
+            </div>
+        {% endif %}
+        
+        <div class="row g-3">
+            {% if sesion.ejercicios_realizados %}
+                <div class="col-md-6">
+                    <div class="content-card">
+                        <div class="card-header">
+                            🏋️ Ejercicios Realizados
+                        </div>
+                        <div class="card-body">
+                            {{ sesion.ejercicios_realizados|linebreaks }}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+            
+            {% if sesion.tecnicas_aplicadas %}
+                <div class="col-md-6">
+                    <div class="content-card">
+                        <div class="card-header">
+                            🔧 Técnicas Aplicadas
+                        </div>
+                        <div class="card-body">
+                            {{ sesion.tecnicas_aplicadas|linebreaks }}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+        
+        {% if sesion.proxima_sesion %}
+            <div class="content-card">
+                <div class="card-header">
+                    📅 Plan Próxima Sesión
+                </div>
+                <div class="card-body">
+                    {{ sesion.proxima_sesion|linebreaks }}
+                </div>
+            </div>
+        {% endif %}
+        
+        <!-- Botones de acción -->
+        <div class="d-flex justify-content-between align-items-center mt-4 mb-5">
+            <a href="{% url 'pacientes:detalle' sesion.paciente.pk %}" class="btn btn-back btn-secondary">
+                ← Volver al Paciente
+            </a>
+            
+            <a href="{% url 'reportes:sesion_pdf' sesion.pk %}" class="btn-pdf" target="_blank">
+                📄 Descargar PDF
+            </a>
+        </div>
+        
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Barra ROM
+    document.querySelectorAll('.rom-fill').forEach(function(bar) {
+        bar.style.width = bar.getAttribute('data-width') + '%';
+    });
+    
+    // Dots de fuerza
+    document.querySelectorAll('.fuerza-dots').forEach(function(container) {
+        var nivel = parseInt(container.getAttribute('data-nivel'));
+        var badges = container.querySelectorAll('.badge');
+        badges.forEach(function(badge, index) {
+            badge.style.opacity = (index < nivel) ? '1' : '0.2';
+        });
+    });
+    
+    // Imprimir PDF
+    document.querySelector('.btn-pdf')?.addEventListener('click', function(e) {
+        // Por ahora abre el PDF en otra pestaña
+        // La generación del PDF se configura en reportes/views.py
+    });
+</script>
+{% endblock %}

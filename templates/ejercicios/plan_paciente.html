@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Plan de Ejercicios - {{ paciente }}{% endblock %}
+{% block page_title %}Plan de Ejercicios{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h5>🏋️ {{ paciente.nombre_completo }}</h5>
+    <a href="{% url 'ejercicios:crear_plan' paciente.pk %}" class="btn btn-success rounded-pill">+ Nuevo Plan</a>
+</div>
+
+{% if planes %}
+    {% for plan in planes %}
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <strong>Plan del {{ plan.fecha_asignacion|date:"d/m/Y" }}</strong>
+                    {% if plan.observaciones %}
+                        <br><small class="text-muted">{{ plan.observaciones }}</small>
+                    {% endif %}
+                </div>
+                <a href="{% url 'ejercicios:imprimir_plan' plan.pk %}" class="btn btn-sm btn-outline-primary rounded-pill" target="_blank">🖨️ Imprimir</a>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th><th>Ejercicio</th><th>Series</th><th>Rep.</th><th>Descanso</th><th>Notas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ep in plan.ejercicios_plan.all %}
+                            <tr>
+                                <td>{{ ep.orden }}</td>
+                                <td><strong>{{ ep.ejercicio.nombre }}</strong></td>
+                                <td>{{ ep.series }}</td>
+                                <td>{{ ep.repeticiones }}</td>
+                                <td>{{ ep.descanso_segundos }}s</td>
+                                <td><small>{{ ep.notas|default:"-" }}</small></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endfor %}
+{% else %}
+    <div class="text-center py-5">
+        <p class="text-muted">No hay planes de ejercicios asignados</p>
+    </div>
+{% endif %}
+
+<a href="{% url 'pacientes:detalle' paciente.pk %}" class="btn btn-secondary mt-2">← Volver al Paciente</a>
+{% endblock %}

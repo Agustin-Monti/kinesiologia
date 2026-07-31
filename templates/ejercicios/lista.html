@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Biblioteca de Ejercicios{% endblock %}
+{% block page_title %}Biblioteca de Ejercicios{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <form method="GET" class="row g-2">
+                    <div class="col-md-3">
+                        <input type="text" name="search" class="form-control" placeholder="🔍 Buscar ejercicio..." value="{{ search }}">
+                    </div>
+                    <div class="col-md-3">
+                        <select name="zona" class="form-select">
+                            <option value="">Todas las zonas</option>
+                            {% for zona in zonas %}
+                                <option value="{{ zona }}" {% if zona == zona_seleccionada %}selected{% endif %}>{{ zona }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <select name="dificultad" class="form-select">
+                            <option value="">Dificultad</option>
+                            <option value="BAJA" {% if dificultad_seleccionada == 'BAJA' %}selected{% endif %}>Baja</option>
+                            <option value="MEDIA" {% if dificultad_seleccionada == 'MEDIA' %}selected{% endif %}>Media</option>
+                            <option value="ALTA" {% if dificultad_seleccionada == 'ALTA' %}selected{% endif %}>Alta</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+                    </div>
+                    <div class="col-md-2">
+                        <a href="{% url 'ejercicios:crear' %}" class="btn btn-success w-100">+ Nuevo</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    {% if ejercicios %}
+        {% for ejercicio in ejercicios %}
+            <div class="col-md-4">
+                <div class="card h-100 ejercicio-card" data-url="{% url 'ejercicios:detalle' ejercicio.pk %}">
+                    {% if ejercicio.imagen %}
+                        <img src="{{ ejercicio.imagen.url }}" class="card-img-top" style="height: 180px; object-fit: cover;">
+                    {% else %}
+                        <div class="bg-light d-flex align-items-center justify-content-center" style="height: 180px;">
+                            <span style="font-size: 4rem;">🏋️</span>
+                        </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <h6 class="card-title fw-bold">{{ ejercicio.nombre }}</h6>
+                        <span class="badge bg-primary">{{ ejercicio.get_zona_objetivo_display }}</span>
+                        <span class="badge {% if ejercicio.dificultad == 'BAJA' %}bg-success{% elif ejercicio.dificultad == 'MEDIA' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                            {{ ejercicio.get_dificultad_display }}
+                        </span>
+                        <p class="small text-muted mt-2">{{ ejercicio.descripcion|truncatewords:12 }}</p>
+                        <small class="text-muted">{{ ejercicio.series_recomendadas }}x{{ ejercicio.repeticiones_recomendadas }} · {{ ejercicio.descanso_segundos }}s descanso</small>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12 text-center py-5">
+            <div style="font-size: 4rem;">📭</div>
+            <h5 class="text-muted">No hay ejercicios</h5>
+            <a href="{% url 'ejercicios:crear' %}" class="btn btn-primary rounded-pill mt-2">+ Agregar Primer Ejercicio</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.querySelectorAll('.ejercicio-card').forEach(function(card) {
+        card.style.cursor = 'pointer';
+        card.addEventListener('click', function() {
+            window.location.href = this.getAttribute('data-url');
+        });
+    });
+</script>
+{% endblock %}

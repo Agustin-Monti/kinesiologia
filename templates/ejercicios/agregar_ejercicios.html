@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Agregar Ejercicios - {{ plan.paciente }}{% endblock %}
+{% block page_title %}Agregar Ejercicios al Plan{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <!-- Plan actual -->
+        <div class="card mb-3">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0">📋 Plan del {{ plan.fecha_asignacion|date:"d/m/Y" }} - {{ plan.paciente }}</h6>
+            </div>
+            <div class="card-body p-0">
+                {% if ejercicios_plan %}
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr><th>#</th><th>Ejercicio</th><th>Series</th><th>Rep.</th><th>Desc.</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for ep in ejercicios_plan %}
+                                <tr>
+                                    <td>{{ ep.orden }}</td>
+                                    <td>{{ ep.ejercicio.nombre }}</td>
+                                    <td>{{ ep.series }}</td>
+                                    <td>{{ ep.repeticiones }}</td>
+                                    <td>{{ ep.descanso_segundos }}s</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <div class="text-center py-3 text-muted">Agregá ejercicios al plan</div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Formulario para agregar -->
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h6 class="mb-0">➕ Agregar Ejercicio</h6>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6">{{ form.ejercicio|as_crispy_field }}</div>
+                        <div class="col-md-2">{{ form.series|as_crispy_field }}</div>
+                        <div class="col-md-2">{{ form.repeticiones|as_crispy_field }}</div>
+                        <div class="col-md-2">{{ form.descanso_segundos|as_crispy_field }}</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-8">{{ form.notas|as_crispy_field }}</div>
+                        <div class="col-md-4">{{ form.orden|as_crispy_field }}</div>
+                    </div>
+                    <div class="d-flex justify-content-between mt-3">
+                        <a href="{% url 'ejercicios:plan_paciente' plan.paciente.pk %}" class="btn btn-secondary rounded-pill">← Finalizar</a>
+                        <button type="submit" class="btn btn-success rounded-pill">➕ Agregar Ejercicio</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,424 @@
+{% extends 'base.html' %}
+
+{% block title %}Agenda - Kinesiología{% endblock %}
+{% block page_title %}Agenda de Turnos{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Acciones y Estados - Cards horizontales */
+    .action-card {
+        border-radius: 16px;
+        padding: 18px 20px;
+        transition: all 0.3s;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 100%;
+    }
+    .action-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+    .action-icon {
+        width: 45px;
+        height: 45px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+        flex-shrink: 0;
+    }
+    
+    .estado-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 15px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        background: #f7fafc;
+        transition: all 0.2s;
+    }
+    .estado-badge:hover {
+        background: #edf2f7;
+    }
+    .estado-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    
+    /* Calendario */
+    #calendar {
+        background: white;
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    }
+    
+    .fc-toolbar-title {
+        font-size: 1.2rem !important;
+        font-weight: 700 !important;
+        color: #2d3748 !important;
+    }
+    
+    .fc-button {
+        background: linear-gradient(135deg, #667eea, #764ba2) !important;
+        border: none !important;
+        border-radius: 10px !important;
+        padding: 8px 16px !important;
+        font-weight: 600 !important;
+        text-transform: capitalize !important;
+        box-shadow: 0 3px 10px rgba(102,126,234,0.3) !important;
+        transition: all 0.3s !important;
+        font-size: 0.85rem !important;
+    }
+    .fc-button:hover {
+        transform: translateY(-2px) !important;
+        box-shadow: 0 6px 20px rgba(102,126,234,0.5) !important;
+    }
+    .fc-button-active {
+        background: #764ba2 !important;
+    }
+    .fc-today-button {
+        background: #48bb78 !important;
+    }
+    
+    .fc-col-header-cell {
+        padding: 10px !important;
+        background: #f7fafc !important;
+        font-weight: 700 !important;
+        color: #4a5568 !important;
+        text-transform: uppercase;
+        font-size: 0.8rem !important;
+    }
+    
+    .fc-day-today {
+        background: #fffbeb !important;
+    }
+    
+    /* Eventos - más visibles */
+    .fc-event {
+        border: none !important;
+        border-radius: 6px !important;
+        padding: 3px 6px !important;
+        font-weight: 600 !important;
+        font-size: 0.75rem !important;
+        cursor: pointer !important;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.15) !important;
+        transition: all 0.2s !important;
+        margin: 1px 0 !important;
+    }
+    .fc-event:hover {
+        transform: scale(1.03) !important;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.3) !important;
+        z-index: 10 !important;
+    }
+    
+    /* Varios eventos en mismo día */
+    .fc-daygrid-more-link {
+        font-weight: 700 !important;
+        color: #667eea !important;
+        font-size: 0.8rem !important;
+    }
+    
+    .fc-timegrid-now-indicator-line {
+        border-color: #e53e3e !important;
+    }
+    
+    .fc-scroller::-webkit-scrollbar {
+        width: 6px;
+    }
+    .fc-scroller::-webkit-scrollbar-track {
+        background: #f7fafc;
+        border-radius: 10px;
+    }
+    .fc-scroller::-webkit-scrollbar-thumb {
+        background: #cbd5e0;
+        border-radius: 10px;
+    }
+    
+    /* Modal */
+    .turno-modal {
+        display: none;
+        position: fixed;
+        z-index: 9999;
+        left: 0; top: 0;
+        width: 100%; height: 100%;
+        background: rgba(0,0,0,0.5);
+        backdrop-filter: blur(4px);
+        animation: fadeIn 0.3s;
+    }
+    .turno-modal-content {
+        background: white;
+        margin: 6% auto;
+        padding: 30px;
+        border-radius: 20px;
+        width: 90%;
+        max-width: 460px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        animation: slideUp 0.3s;
+    }
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #f0f0f0;
+    }
+    .modal-header h3 {
+        margin: 0;
+        color: #2d3748;
+        font-weight: 700;
+        font-size: 1.3rem;
+    }
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 26px;
+        cursor: pointer;
+        color: #a0aec0;
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .modal-close:hover {
+        background: #f7fafc;
+        color: #e53e3e;
+    }
+    .modal-info {
+        background: #f7fafc;
+        padding: 12px 15px;
+        border-radius: 12px;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .modal-info .info-icon {
+        font-size: 1.3rem;
+    }
+    .modal-buttons {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 2px solid #f0f0f0;
+    }
+    .btn-modal {
+        flex: 1;
+        padding: 12px;
+        border-radius: 10px;
+        font-weight: 600;
+        text-align: center;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-size: 0.9rem;
+    }
+    .btn-close-modal {
+        background: #f0f0f0;
+        color: #4a5568;
+    }
+    .btn-close-modal:hover { background: #e2e8f0; }
+    .btn-view-patient {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+    }
+    .btn-view-patient:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102,126,234,0.5);
+        color: white;
+    }
+    
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- ACCIONES Y ESTADOS - Arriba ancho completo -->
+<div class="row g-3 mb-3">
+    <!-- Acciones -->
+    <div class="col-lg-8">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <a href="{% url 'turnos:crear' %}" class="action-card text-white" style="background: linear-gradient(135deg, #48bb78, #38a169);">
+                    <span class="action-icon bg-white text-success">➕</span>
+                    <div>
+                        <div class="fw-bold">Nuevo Turno</div>
+                        <small class="text-white-50">Agendar consulta</small>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="{% url 'turnos:lista' %}" class="action-card" style="background: #f0f9ff; color: #2b6cb0;">
+                    <span class="action-icon" style="background: #bee3f8;">📋</span>
+                    <div>
+                        <div class="fw-bold">Ver Lista</div>
+                        <small class="text-muted">Turnos del día</small>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="{% url 'pacientes:lista' %}" class="action-card" style="background: #f0fff4; color: #22543d;">
+                    <span class="action-icon" style="background: #c6f6d5;">👥</span>
+                    <div>
+                        <div class="fw-bold">Pacientes</div>
+                        <small class="text-muted">Ver todos</small>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <div class="action-card" style="background: #f7fafc; color: #2d3748;">
+                    <span class="action-icon bg-white">📊</span>
+                    <div>
+                        <div class="fw-bold" id="contadorTurnos">0</div>
+                        <small class="text-muted">Turnos activos</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Estados -->
+    <div class="col-lg-4">
+        <div class="card" style="border-radius: 16px; height: 100%;">
+            <div class="card-body p-3">
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="estado-badge"><span class="estado-dot" style="background:#ffc107;"></span> Pendiente</span>
+                    <span class="estado-badge"><span class="estado-dot" style="background:#28a745;"></span> Confirmado</span>
+                    <span class="estado-badge"><span class="estado-dot" style="background:#17a2b8;"></span> En Curso</span>
+                    <span class="estado-badge"><span class="estado-dot" style="background:#6c757d;"></span> Completado</span>
+                    <span class="estado-badge"><span class="estado-dot" style="background:#dc3545;"></span> Cancelado</span>
+                    <span class="estado-badge"><span class="estado-dot" style="background:#fd7e14;"></span> Ausente</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CALENDARIO - Ancho completo -->
+<div class="row">
+    <div class="col-12">
+        <div class="card" style="border-radius: 20px; overflow: hidden;">
+            <div class="card-body p-3">
+                <div id="calendar"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL -->
+<div id="turnoModal" class="turno-modal">
+    <div class="turno-modal-content">
+        <div class="modal-header">
+            <h3 id="modalTitle"></h3>
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+        </div>
+        <div id="modalStatus" style="margin-bottom:15px;"></div>
+        <div class="modal-info">
+            <span class="info-icon">📅</span>
+            <div><strong>Fecha:</strong> <span id="modalFecha"></span></div>
+        </div>
+        <div class="modal-info">
+            <span class="info-icon">🕐</span>
+            <div><strong>Horario:</strong> <span id="modalHorario"></span></div>
+        </div>
+        <div class="modal-info">
+            <span class="info-icon">⏱️</span>
+            <div><strong>Duración:</strong> <span id="modalDuracion"></span></div>
+        </div>
+        <div class="modal-buttons">
+            <button class="btn-modal btn-close-modal" onclick="closeModal()">Cerrar</button>
+            <a href="#" id="modalLink" class="btn-modal btn-view-patient">Ver Paciente</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    var eventosData = JSON.parse('{{ eventos|escapejs }}');
+    
+    function closeModal() {
+        document.getElementById('turnoModal').style.display = 'none';
+    }
+    
+    function openModal(evento) {
+        document.getElementById('modalTitle').textContent = evento.title;
+        document.getElementById('modalStatus').innerHTML = 
+            '<span style="background:' + evento.color + '; padding:8px 16px; border-radius:20px; color:white; font-weight:600; font-size:0.9rem;">' + 
+            evento.extendedProps.estado + '</span>';
+        
+        var fecha = new Date(evento.start);
+        document.getElementById('modalFecha').textContent = fecha.toLocaleDateString('es-AR', {
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+        });
+        
+        var fin = new Date(evento.end);
+        document.getElementById('modalHorario').textContent = 
+            fecha.toLocaleTimeString('es-AR', {hour:'2-digit', minute:'2-digit'}) + 
+            ' - ' + 
+            fin.toLocaleTimeString('es-AR', {hour:'2-digit', minute:'2-digit'});
+        
+        document.getElementById('modalDuracion').textContent = evento.extendedProps.duracion + ' minutos';
+        document.getElementById('modalLink').href = '/pacientes/' + evento.extendedProps.paciente_id + '/';
+        document.getElementById('turnoModal').style.display = 'block';
+    }
+    
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeModal();
+    });
+    
+    document.getElementById('turnoModal').addEventListener('click', function(e) {
+        if (e.target === this) closeModal();
+    });
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        var calendarEl = document.getElementById('calendar');
+        
+        var calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'dayGridMonth',
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek,timeGridDay'
+            },
+            locale: 'es',
+            events: eventosData,
+            height: 650,
+            slotMinTime: '08:00:00',
+            slotMaxTime: '20:00:00',
+            allDaySlot: false,
+            nowIndicator: true,
+            eventMaxStack: 2,
+            dayMaxEvents: 3,
+            eventClick: function(info) {
+                openModal({
+                    title: info.event.title,
+                    start: info.event.start,
+                    end: info.event.end,
+                    color: info.event.backgroundColor,
+                    extendedProps: info.event.extendedProps
+                });
+            }
+        });
+        
+        calendar.render();
+        
+        // Contador de turnos
+        document.getElementById('contadorTurnos').textContent = eventosData.length;
+        console.log('✅ Calendario listo con', eventosData.length, 'turnos');
+    });
+</script>
+{% endblock %}

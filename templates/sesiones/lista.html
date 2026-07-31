@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Sesiones - {{ paciente }}{% endblock %}
+{% block page_title %}Historial de Sesiones - {{ paciente }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <a href="{% url 'pacientes:detalle' paciente.pk %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i> Volver al Paciente
+        </a>
+        <a href="{% url 'sesiones:crear' paciente.pk %}" class="btn btn-success btn-sm">
+            <i class="bi bi-plus-lg"></i> Nueva Sesión
+        </a>
+    </div>
+    <div class="card-body">
+        {% if sesiones %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Tipo</th>
+                            <th>Dolor Pre</th>
+                            <th>Dolor Post</th>
+                            <th>ROM</th>
+                            <th>Fuerza</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sesion in sesiones %}
+                            <tr>
+                                <td>{{ sesion.fecha|date:"d/m/Y H:i" }}</td>
+                                <td>{{ sesion.get_tipo_tratamiento_display }}</td>
+                                <td><span class="badge bg-danger">{{ sesion.dolor_pre_sesion }}/10</span></td>
+                                <td><span class="badge bg-success">{{ sesion.dolor_post_sesion }}/10</span></td>
+                                <td>{{ sesion.rango_movimiento|default:"-" }}°</td>
+                                <td>{{ sesion.fuerza_muscular|default:"-" }}/5</td>
+                                <td>
+                                    <a href="{% url 'sesiones:detalle' sesion.pk %}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted text-center py-3">No hay sesiones registradas</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
